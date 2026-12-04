@@ -7,11 +7,15 @@
 .venv/
 venv/
 __pycache__/
+.pytest_cache/
+*.py[cod]
 
 # Datasets
 datasets/
 
-# Model weights
+# Local media and model weights
+assets/*
+!assets/README.md
 *.pt
 *.onnx
 

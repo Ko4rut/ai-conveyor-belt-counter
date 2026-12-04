@@ -1,0 +1,3 @@
+# Foundation only. YOLO will be added in the next stage.
+opencv-python>=4.8,<5
+python-dotenv>=1.0,<2
