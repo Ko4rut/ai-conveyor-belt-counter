@@ -21,3 +21,4 @@ results/
 
 # Jupyter Notebook
 .ipynb_checkpoints/
+data/raw/videos/
