@@ -1,19 +1,17 @@
-from src.data.raw.raw_reader import RawVideoReader
-from src.data.raw.raw_previewer import RawVideoPreviewer
+from pathlib import Path
+
+from src.data.inspect_service import InspectService
 
 
 def main():
-    video_path = "data/raw/videos/lemon_01.mp4"
+    # Xác định thư mục gốc từ vị trí file script.
+    project_root = Path(__file__).resolve().parents[1]
 
-    previewer = RawVideoPreviewer(
-        output_dir="data/inspection/previews"
+    service = InspectService(
+        video_dir=project_root / "data" / "raw" / "videos",
+        report_dir=project_root / "data" / "inspection"
     )
-
-    with RawVideoReader(video_path) as reader:
-        saved_paths = previewer.generate(reader)
-
-        for path in saved_paths:
-            print(f"Saved: {path}")
+    service.run()
 
 
 if __name__ == "__main__":
