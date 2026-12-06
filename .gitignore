@@ -22,3 +22,8 @@ results/
 # Jupyter Notebook
 .ipynb_checkpoints/
 data/raw/videos/
+
+# Testing outputs
+.pytest_cache/
+.coverage
+htmlcov/
