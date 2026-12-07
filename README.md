@@ -65,3 +65,9 @@ python -m scripts.import_annotations --export-dir datasets/roboflow-cleaned
 ```
 
 The cleaner creates a separate export, preserves the original images and labels, applies only explicit decisions and audits the staged result before publishing it. It refuses to overwrite a review or cleaned export, and does not publish a dataset with invalid or empty labels. If you need to rerun after changing decisions, move the prior cleaned export to a separate directory first. This does not establish semantic correctness; inspect the affected objects, especially in validation and test.
+
+## Dataset analysis and ground truth review
+
+After importing and validating the final dataset, open [notebooks/01_dataset_analysis.ipynb](notebooks/01_dataset_analysis.ipynb) in VS Code with the Python and Jupyter extensions. Select the repository virtual environment as the notebook kernel. If needed, install `ipykernel` using `python -m pip install ipykernel`. Existing requirements include OpenCV, NumPy, Polars and Matplotlib.
+
+Run the notebook from top to bottom. It reads the existing manifest and final YOLO labels under `datasets/lemon/`, validates them again, and displays tables, plots, and original/overlay image pairs inline. No new CSV or image files are required. The notebook resolves the repository root when launched from the root or notebooks directory. Use the configurable review section to inspect all images in pages or select a video/frame. Ground truth refers to the current reviewed annotations, not model predictions. Visual inspection cannot guarantee annotation completeness; use the test split only for label quality checks and final evaluation, not model tuning. Keep the video-based split fixed. The instance row count is not the number of unique fruits across video frames.

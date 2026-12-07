@@ -1,4 +1,3 @@
-import csv
 import math
 import re
 import shutil
@@ -12,10 +11,9 @@ from skimage.metrics import structural_similarity
 
 from configs.annotation import AnnotationConfig
 from configs.dataset import DatasetConfig
-from ..dataset.dataset_splitter import DatasetSplitter
+from ..dataset.dataset_manifest import DatasetManifest
 from ..dataset.dataset_validator import DatasetValidator
 from ..dataset.model import DatasetSample, SPLITS
-from ..extraction.model import FrameMetadata
 from .model import AnnotationMatch
 
 
@@ -58,48 +56,8 @@ class AnnotationImporter:
             raise ValueError("Roboflow classes do not match dataset configuration")
 
     def load_manifest(self) -> list[DatasetSample]:
-        """Khôi phục sample và xác minh split theo cấu hình hiện tại."""
-        rows = []
-        path = self.root / "dataset_manifest.csv"
-        with path.open("r", encoding="utf-8-sig", newline="") as file:
-            reader = csv.DictReader(file)
-            required = {
-                "source_video", "frame_index", "timestamp_seconds", "filtered_image_path",
-                "split", "image_path", "label_path", "width", "height"
-            }
-            if not required.issubset(reader.fieldnames or []):
-                raise ValueError("Invalid dataset manifest schema")
-            rows = list(reader)
-
-        frames = []
-        manifest_paths = {}
-        for row in rows:
-            frame = FrameMetadata(
-                source_video=row["source_video"],
-                frame_index=int(row["frame_index"]),
-                timestamp_seconds=float(row["timestamp_seconds"]),
-                image_path=Path(row["filtered_image_path"]),
-                width=int(row["width"]),
-                height=int(row["height"])
-            )
-            if (frame.frame_index < 0 or min(frame.width, frame.height) <= 0
-                    or not math.isfinite(frame.timestamp_seconds) or frame.timestamp_seconds < 0):
-                raise ValueError(f"Invalid manifest metadata: {frame}")
-            key = (frame.source_video, frame.frame_index)
-            if key in manifest_paths:
-                raise ValueError(f"Duplicate manifest frame: {key}")
-            manifest_paths[key] = (row["split"], row["image_path"], row["label_path"])
-            frames.append(frame)
-
-        samples = DatasetSplitter(self.dataset_config).split(frames)
-        for sample in samples:
-            key = (sample.frame.source_video, sample.frame.frame_index)
-            if manifest_paths[key] != (
-                sample.split, sample.image_path.as_posix(), sample.label_path.as_posix()
-            ):
-                raise ValueError(f"Manifest split or paths do not match configuration: {key}")
-        self.validator.validate_images(samples)
-        return samples
+        """Tái sử dụng bộ đọc manifest của dataset."""
+        return DatasetManifest(self.dataset_config).load()
 
     @classmethod
     def original_name(cls, path: Path) -> str:
