@@ -24,3 +24,16 @@ python -m scripts.prepare_dataset --validate-labels
 This checks image dimensions, split consistency, label presence, class IDs, normalized polygon coordinates and nonzero polygon area, then generates `data.yaml`. It does not verify annotation accuracy or guarantee training readiness beyond structural checks. Review labels visually before training. The generated dataset is ignored by Git. If the split or source images change, use a new dataset directory rather than deleting existing annotated data.
 
 Run tests with `python -m pytest tests/ -v`.
+
+## Import Roboflow annotations
+
+Export a reviewed YOLO segmentation dataset without geometric preprocessing or augmentation. Extract the ZIP to `datasets/roboflow-export/` while preserving the original `datasets/lemon/` and its manifest.
+
+```powershell
+python -m scripts.import_annotations --dry-run
+python -m scripts.import_annotations
+```
+
+The importer validates the class mapping, manifest, one-to-one image and label coverage, original split membership, image dimensions, image similarity (SSIM and mean absolute pixel difference), and polygon syntax before copying labels. It never changes source images or overwrites conflicting labels. Identical labels can be imported again safely. Image similarity thresholds in `configs/annotation.py` are conservative heuristics, not proof of geometric equivalence; visually review overlays and the original Roboflow version settings. If an image comparison fails, investigate rather than bypass the check. Empty labels require manual confirmation; only use `--allow-empty-labels` for reviewed background-only images.
+
+The successful import writes `datasets/lemon/annotation_report.csv` and `datasets/lemon/data.yaml`. These structural checks do not guarantee semantic annotation accuracy. Review instance boundaries and missing objects before training.
