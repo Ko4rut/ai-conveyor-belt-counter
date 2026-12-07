@@ -20,3 +20,6 @@ class AnnotationConfig:
 
     # Ngưỡng cảnh báo diện tích polygon theo pixel vuông, không tự loại nhãn.
     small_polygon_area_px: float = 16.0
+
+    # Export đã làm sạch, luôn tách biệt với export ban đầu.
+    cleaned_export_dir: Path = Path("datasets/roboflow-cleaned")

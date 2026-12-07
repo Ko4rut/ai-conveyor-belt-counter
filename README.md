@@ -49,3 +49,19 @@ python -m scripts.audit_annotations
 Reports are written to `datasets/annotation-audit/annotation_audit.csv` (issue details, one-based line numbers, raw label rows and pixel bounding coordinates where available) and `annotation_audit_summary.csv` (per-split counts plus totals). Errors produce exit code 1 **after** the reports are written. Error counts are issue counts, not necessarily counts of invalid polygon rows: one row can have multiple errors. Warnings do not count as invalid rows. The small-polygon area warning threshold defaults to 16 square pixels and is configurable; it is not a removal rule. Exact duplicate detection covers identical ordered vertex lists excluding a repeated closing vertex, not all geometrically equivalent polygons.
 
 The audit is read-only with respect to source images and labels. Inspect the reports before correcting polygons or deleting false positives. Empty labels require manual review. The importer remains responsible for class mapping, manifest coverage, split consistency and image matching. No automatic cleaning is performed.
+
+## Review and clean annotation errors
+
+```powershell
+python -m scripts.clean_annotations --prepare-review
+```
+
+Open `datasets/annotation-audit/cleaning_review.csv` and the corresponding images in `cleaning_previews/`. Each row represents one polygon, even if it has multiple errors. For each error, enter `remove` only if visual review confirms a false positive, or enter `replace` and supply a correct, single-line YOLO polygon in the replacement column. Warnings default to `keep`; review them visually. Do not keep structurally invalid polygons. Save the CSV as UTF-8 without changing the source row or file identity. If correcting annotations in Roboflow instead, re-export and regenerate the review.
+
+```powershell
+python -m scripts.clean_annotations --apply
+python -m scripts.import_annotations --export-dir datasets/roboflow-cleaned --dry-run
+python -m scripts.import_annotations --export-dir datasets/roboflow-cleaned
+```
+
+The cleaner creates a separate export, preserves the original images and labels, applies only explicit decisions and audits the staged result before publishing it. It refuses to overwrite a review or cleaned export, and does not publish a dataset with invalid or empty labels. If you need to rerun after changing decisions, move the prior cleaned export to a separate directory first. This does not establish semantic correctness; inspect the affected objects, especially in validation and test.
