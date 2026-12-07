@@ -71,3 +71,19 @@ The cleaner creates a separate export, preserves the original images and labels,
 After importing and validating the final dataset, open [notebooks/01_dataset_analysis.ipynb](notebooks/01_dataset_analysis.ipynb) in VS Code with the Python and Jupyter extensions. Select the repository virtual environment as the notebook kernel. If needed, install `ipykernel` using `python -m pip install ipykernel`. Existing requirements include OpenCV, NumPy, Polars and Matplotlib.
 
 Run the notebook from top to bottom. It reads the existing manifest and final YOLO labels under `datasets/lemon/`, validates them again, and displays tables, plots, and original/overlay image pairs inline. No new CSV or image files are required. The notebook resolves the repository root when launched from the root or notebooks directory. Use the configurable review section to inspect all images in pages or select a video/frame. Ground truth refers to the current reviewed annotations, not model predictions. Visual inspection cannot guarantee annotation completeness; use the test split only for label quality checks and final evaluation, not model tuning. Keep the video-based split fixed. The instance row count is not the number of unique fruits across video frames.
+
+## Model training on Google Colab
+
+Package the validated dataset locally (do not upload dataset files to GitHub):
+
+```powershell
+python -m scripts.package_dataset
+```
+
+Upload `datasets/lemon-baseline-v1.zip` to `MyDrive/ai-conveyor-belt-counter/datasets/` in your Google Drive. The ZIP contains the original images, final labels and manifest, not the Windows-specific data.yaml. Keep it private if your source-data rights do not permit redistribution.
+
+Open [02_model_training.ipynb](https://colab.research.google.com/github/Ko4rut/ai-conveyor-belt-counter/blob/feat/model-training/notebooks/02_model_training.ipynb) in Colab, select a GPU runtime, and run setup/validation first. Use a unique run name and run the 2-epoch smoke test before the 100-epoch baseline. The notebook clones the repository, installs only the Colab-specific requirements, extracts data locally, regenerates YAML and writes checkpoints and experiment metadata to Drive. GPU availability and runtime duration are not guaranteed. The training notebook does not evaluate the test split.
+
+Open [03_model_evaluation.ipynb](https://colab.research.google.com/github/Ko4rut/ai-conveyor-belt-counter/blob/feat/model-training/notebooks/03_model_evaluation.ipynb) to evaluate a completed run on validation; set explicit test confirmation only after model and configuration are frozen. Box and mask metrics are not counting accuracy. A separate tracking/counting ground truth is required.
+
+Baseline defaults are in `configs/training.py`: YOLOv8n-seg, imgsz 640, batch 8, epochs 100, patience 20, seed 42 and mild augmentation. These are starting settings, not optimized hyperparameters. Every run uses a new directory and records the archive SHA256, source commit and software versions. Interrupted runs preserve available checkpoints; automatic resume is not implemented. Do not reuse a run name for a fresh experiment.
