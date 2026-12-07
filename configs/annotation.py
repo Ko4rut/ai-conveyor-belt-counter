@@ -14,3 +14,9 @@ class AnnotationConfig:
 
     # Chỉ bật sau khi xác nhận mọi nhãn rỗng là ảnh không có đối tượng.
     allow_empty_labels: bool = False
+
+    # Báo cáo khảo sát được lưu ngoài thư mục export và dataset đích.
+    audit_output_dir: Path = Path("datasets/annotation-audit")
+
+    # Ngưỡng cảnh báo diện tích polygon theo pixel vuông, không tự loại nhãn.
+    small_polygon_area_px: float = 16.0

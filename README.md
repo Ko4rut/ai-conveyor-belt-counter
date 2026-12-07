@@ -37,3 +37,15 @@ python -m scripts.import_annotations
 The importer validates the class mapping, manifest, one-to-one image and label coverage, original split membership, image dimensions, image similarity (SSIM and mean absolute pixel difference), and polygon syntax before copying labels. It never changes source images or overwrites conflicting labels. Identical labels can be imported again safely. Image similarity thresholds in `configs/annotation.py` are conservative heuristics, not proof of geometric equivalence; visually review overlays and the original Roboflow version settings. If an image comparison fails, investigate rather than bypass the check. Empty labels require manual confirmation; only use `--allow-empty-labels` for reviewed background-only images.
 
 The successful import writes `datasets/lemon/annotation_report.csv` and `datasets/lemon/data.yaml`. These structural checks do not guarantee semantic annotation accuracy. Review instance boundaries and missing objects before training.
+
+## Audit exported annotations
+
+If annotation import fails on a polygon, audit the entire export before editing labels:
+
+```powershell
+python -m scripts.audit_annotations
+```
+
+Reports are written to `datasets/annotation-audit/annotation_audit.csv` (issue details, one-based line numbers, raw label rows and pixel bounding coordinates where available) and `annotation_audit_summary.csv` (per-split counts plus totals). Errors produce exit code 1 **after** the reports are written. Error counts are issue counts, not necessarily counts of invalid polygon rows: one row can have multiple errors. Warnings do not count as invalid rows. The small-polygon area warning threshold defaults to 16 square pixels and is configurable; it is not a removal rule. Exact duplicate detection covers identical ordered vertex lists excluding a repeated closing vertex, not all geometrically equivalent polygons.
+
+The audit is read-only with respect to source images and labels. Inspect the reports before correcting polygons or deleting false positives. Empty labels require manual review. The importer remains responsible for class mapping, manifest coverage, split consistency and image matching. No automatic cleaning is performed.
