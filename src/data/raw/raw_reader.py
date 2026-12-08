@@ -2,12 +2,13 @@ from pathlib import Path
 from src.data.raw.model import VideoMetadata
 import cv2
 import numpy as np
+from collections.abc import Iterator
 
 class RawVideoReader:
     def __init__(self, video_path: str):
         self.video_path = Path(video_path)
         self.capture: cv2.VideoCapture | None = None
-    
+
     def open(self) -> None:
         if not self.video_path.is_file():
             raise FileNotFoundError(self.video_path)
@@ -58,6 +59,19 @@ class RawVideoReader:
             raise RuntimeError(f"Cannot read frame: {index}")
 
         return frame
+
+    def iter_frames(self) -> Iterator[np.ndarray]:
+        """Đọc tuần tự các frame từ vị trí hiện tại của video."""
+        if self.capture is None:
+            raise RuntimeError("Video is not opened")
+
+        while True:
+            success, frame = self.capture.read()
+
+            if not success:
+                break
+
+            yield frame
 
     def __enter__(self):
         self.open()
