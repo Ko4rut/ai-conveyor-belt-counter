@@ -10,7 +10,7 @@ from src.counting.service import CountingService
 def main():
     defaults = CountingConfig()
     parser = argparse.ArgumentParser(description="Count lemons in a video using YOLO and ByteTrack")
-    parser.add_argument("--video", type=Path, default=Path("data/raw/videos/lemon_01.mp4"))
+    parser.add_argument("--video", type=Path, default=Path("data/raw/videos/lemon_04.mp4"))
     parser.add_argument("--weights", type=Path, default=Path("weights/best.pt"))
     parser.add_argument("--output", type=Path, default=Path("results/lemon_01_counted.mp4"))
     parser.add_argument("--device", default="cpu", help="cpu or CUDA device index, e.g. 0")
