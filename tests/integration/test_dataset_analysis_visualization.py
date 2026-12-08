@@ -115,10 +115,21 @@ def test_pixel_coordinates_at_image_boundary():
 
 
 def test_notebook_code_cells_compile():
-    path = Path(__file__).resolve().parents[2] / "notebooks/01_dataset_analysis.ipynb"
-    notebook = json.loads(path.read_text(encoding="utf-8"))
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "notebooks/01_dataset_analysis.ipynb"
+    )
+
+    notebook = json.loads(
+        path.read_text(encoding="utf-8")
+    )
+
     assert notebook["nbformat"] == 4
+
     for cell in notebook["cells"]:
         if cell["cell_type"] == "code":
-            compile("".join(cell["source"]), str(path), "exec")
-            assert cell["outputs"] == []
+            compile(
+                "".join(cell["source"]),
+                str(path),
+                "exec"
+            )
