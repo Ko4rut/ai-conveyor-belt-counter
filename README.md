@@ -77,16 +77,16 @@ Run the notebook from top to bottom. It reads the existing manifest and final YO
 Package the validated dataset locally (do not upload dataset files to GitHub):
 
 ```powershell
-python -m scripts.package_dataset
+python -m scripts.yolo.package_dataset
 ```
 
 Upload `datasets/lemon-baseline-v1.zip` to `MyDrive/ai-conveyor-belt-counter/datasets/` in your Google Drive. The ZIP contains the original images, final labels and manifest, not the Windows-specific data.yaml. Keep it private if your source-data rights do not permit redistribution.
 
-Open [02_model_training.ipynb](https://colab.research.google.com/github/Ko4rut/ai-conveyor-belt-counter/blob/feat/model-training/notebooks/02_model_training.ipynb) in Colab, select a GPU runtime, and run setup/validation first. Use a unique run name and run the 2-epoch smoke test before the 100-epoch baseline. The notebook clones the repository, installs only the Colab-specific requirements, extracts data locally, regenerates YAML and writes checkpoints and experiment metadata to Drive. GPU availability and runtime duration are not guaranteed. The training notebook does not evaluate the test split.
+Open [02_model_training.ipynb](https://colab.research.google.com/github/Ko4rut/ai-conveyor-belt-counter/blob/refactor/split-deeplearning/notebooks/yolo/02_model_training.ipynb) in Colab, select a GPU runtime, and run setup/validation first. Use a unique run name and run the 2-epoch smoke test before the 100-epoch baseline. The notebook clones the repository, installs only the Colab-specific requirements, extracts data locally, regenerates YAML and writes checkpoints and experiment metadata to Drive. GPU availability and runtime duration are not guaranteed. The training notebook does not evaluate the test split.
 
-Open [03_model_evaluation.ipynb](https://colab.research.google.com/github/Ko4rut/ai-conveyor-belt-counter/blob/feat/model-training/notebooks/03_model_evaluation.ipynb) to evaluate a completed run on validation; set explicit test confirmation only after model and configuration are frozen. Box and mask metrics are not counting accuracy. A separate tracking/counting ground truth is required.
+Open [03_model_evaluation.ipynb](https://colab.research.google.com/github/Ko4rut/ai-conveyor-belt-counter/blob/refactor/split-deeplearning/notebooks/yolo/03_model_evaluation.ipynb) to evaluate a completed run on validation; set explicit test confirmation only after model and configuration are frozen. Box and mask metrics are not counting accuracy. A separate tracking/counting ground truth is required.
 
-Baseline defaults are in `configs/training.py`: YOLOv8n-seg, imgsz 640, batch 8, epochs 100, patience 20, seed 42 and mild augmentation. These are starting settings, not optimized hyperparameters. Every run uses a new directory and records the archive SHA256, source commit and software versions. Interrupted runs preserve available checkpoints; automatic resume is not implemented. Do not reuse a run name for a fresh experiment.
+Baseline defaults are in `configs/yolo/training.py`: YOLOv8n-seg, imgsz 640, batch 8, epochs 100, patience 20, seed 42 and mild augmentation. These are starting settings, not optimized hyperparameters. Every run uses a new directory and records the archive SHA256, source commit and software versions. Interrupted runs preserve available checkpoints; automatic resume is not implemented. Do not reuse a run name for a fresh experiment.
 
 ## Video counting
 
@@ -94,17 +94,27 @@ Use the trained `best.pt` checkpoint from Drive. Keep weights and videos out of 
 
 ```powershell
 python -m pip install lap==0.5.14
-python -m scripts.count_video --show
+python -m scripts.yolo.count_video --show
 ```
 
-The defaults use `lemon_01.mp4`, `weights/best.pt`, CPU and the coordinates in `configs/counting.py`. Results are saved to `results/lemon_01_counted.mp4`. Omit `--show` for headless operation, or set `--device 0` for an available CUDA GPU. Press q to stop the local preview; an early stop exports only processed frames. Existing output videos are not overwritten. The export preserves frame size and source FPS, but does not copy audio. Processing FPS includes the frame loop, tracking, counting, rendering and writing, not model loading. It is not necessarily the playback FPS.
+The defaults use `lemon_01.mp4`, `weights/best.pt`, CPU and the coordinates in `configs/common/counting.py`. Results are saved to `results/lemon_01_counted.mp4`. Omit `--show` for headless operation, or set `--device 0` for an available CUDA GPU. Press q to stop the local preview; an early stop exports only processed frames. Existing output videos are not overwritten. The export preserves frame size and source FPS, but does not copy audio. Processing FPS includes the frame loop, tracking, counting, rendering and writing, not model loading. It is not necessarily the playback FPS.
 
 For another video, pass explicit input, output, and coordinates via `--video`, `--output`, `--line-y`, `--trigger-buffer` and `--belt-divider`. Coordinates must fit the original video frame. Do not assume one geometry works for all videos. Trigger Zone uses strict bounds, counts each track ID at most once, and does not guarantee correct counts if tracks switch IDs or skip the zone.
 
-For Colab GPU, open [04_video_counting.ipynb](https://colab.research.google.com/github/Ko4rut/ai-conveyor-belt-counter/blob/feat/object-counting/notebooks/04_video_counting.ipynb). Mount Drive, select the trained run and video, configure counting coordinates, and run headless. The notebook writes an MP4 to Drive. It does not measure counting accuracy; independent manual counts for each lane are required.
+For Colab GPU, open [04_video_counting.ipynb](https://colab.research.google.com/github/Ko4rut/ai-conveyor-belt-counter/blob/refactor/split-deeplearning/notebooks/yolo/04_video_counting.ipynb). Mount Drive, select the trained run and video, configure counting coordinates, and run headless. The notebook writes an MP4 to Drive. It does not measure counting accuracy; independent manual counts for each lane are required.
 
 ```powershell
-python -m pytest tests/unit/test_object_tracker.py tests/integration/test_counting_service.py -v
+python -m pytest tests/yolo/unit/test_object_tracker.py tests/yolo/integration/test_counting_service.py -v
 ```
 
 The tests use fake tracking results and small synthetic videos, not model weights or real fruit counts.
+
+## Source organization
+
+- `src/data/` and the existing dataset/annotation configs: shared data preparation and ground truth.
+- `src/yolo/`, `configs/yolo/`, `scripts/yolo/`, `notebooks/yolo/`, `tests/yolo/`: YOLO training, evaluation and counting pipeline.
+- `src/common/counting/`, `configs/common/counting.py`, `tests/common/`: shared track model, counting logic and ROI configuration.
+- `tests/data/`: shared data unit and integration tests; `tests/conftest.py` remains the shared fixture entry point.
+- `src/traditional/`, `configs/traditional/`, `scripts/traditional/`, `notebooks/traditional/`, `tests/traditional/`: reserved for future traditional CV implementation.
+
+Run all tests from the repository root with `python -m pytest`. Run groups with `python -m pytest tests/yolo`, `python -m pytest tests/common`, or `python -m pytest tests/data`. Colab notebooks currently clone `refactor/split-deeplearning`; after merging, update the notebook branch and Colab links to `main` before deleting the refactor branch. Existing saved notebook outputs are historical, not results of rerunning the refactored code. Dataset, checkpoints and existing output locations are unchanged.
