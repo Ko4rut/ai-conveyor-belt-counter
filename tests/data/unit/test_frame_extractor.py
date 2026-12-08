@@ -2,7 +2,7 @@ import cv2
 import pytest
 
 from configs.extraction import ExtractionConfig
-from src.data.raw.raw_reader import RawVideoReader
+from src.common.video import RawVideoReader
 from src.data.extraction.frame_extractor import FrameExtractor
 from src.data.extraction.model import FrameMetadata
 

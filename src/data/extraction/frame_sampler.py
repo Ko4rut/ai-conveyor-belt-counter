@@ -1,7 +1,7 @@
 import math
 
 from configs.extraction import ExtractionConfig
-from ..raw.model import VideoMetadata
+from src.common.video import VideoMetadata
 
 
 class FrameSampler:

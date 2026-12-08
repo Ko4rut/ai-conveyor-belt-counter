@@ -1,7 +1,7 @@
 import csv
 from pathlib import Path
 
-from .raw.raw_reader import RawVideoReader
+from src.common.video import RawVideoReader
 from .raw.raw_previewer import RawVideoPreviewer
 
 
