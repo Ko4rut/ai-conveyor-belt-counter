@@ -3,7 +3,7 @@ from configs.counting import CountingConfig
 
 def test_default_config():
     config = CountingConfig()
-    assert (config.line_y, config.trigger_buffer, config.belt_divider) == (550, 40, 540)
+    assert (config.line_y, config.trigger_buffer, config.belt_divider) == (1000, 40, 300)
 
 
 def test_custom_config():

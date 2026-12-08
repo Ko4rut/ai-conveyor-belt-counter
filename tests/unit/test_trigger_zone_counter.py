@@ -7,7 +7,7 @@ from src.counting.model import TrackedObject
 
 @pytest.fixture
 def counter():
-    return TriggerZoneCounter(CountingConfig())
+    return TriggerZoneCounter(CountingConfig(line_y=550, trigger_buffer=40, belt_divider=540))
 
 
 def lemon(track_id, cx=100, cy=570):
@@ -100,7 +100,7 @@ def test_custom_zone_and_divider():
 
 
 def test_counters_have_independent_state(counter):
-    another = TriggerZoneCounter(CountingConfig())
+    another = TriggerZoneCounter(CountingConfig(line_y=550, trigger_buffer=40, belt_divider=540))
     counter.update([lemon(1)])
     assert_counts(another, 0, 0, set())
     another.update([lemon(1, cx=700)])

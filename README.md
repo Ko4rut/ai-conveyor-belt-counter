@@ -87,3 +87,24 @@ Open [02_model_training.ipynb](https://colab.research.google.com/github/Ko4rut/a
 Open [03_model_evaluation.ipynb](https://colab.research.google.com/github/Ko4rut/ai-conveyor-belt-counter/blob/feat/model-training/notebooks/03_model_evaluation.ipynb) to evaluate a completed run on validation; set explicit test confirmation only after model and configuration are frozen. Box and mask metrics are not counting accuracy. A separate tracking/counting ground truth is required.
 
 Baseline defaults are in `configs/training.py`: YOLOv8n-seg, imgsz 640, batch 8, epochs 100, patience 20, seed 42 and mild augmentation. These are starting settings, not optimized hyperparameters. Every run uses a new directory and records the archive SHA256, source commit and software versions. Interrupted runs preserve available checkpoints; automatic resume is not implemented. Do not reuse a run name for a fresh experiment.
+
+## Video counting
+
+Use the trained `best.pt` checkpoint from Drive. Keep weights and videos out of Git.
+
+```powershell
+python -m pip install lap==0.5.14
+python -m scripts.count_video --show
+```
+
+The defaults use `lemon_01.mp4`, `weights/best.pt`, CPU and the coordinates in `configs/counting.py`. Results are saved to `results/lemon_01_counted.mp4`. Omit `--show` for headless operation, or set `--device 0` for an available CUDA GPU. Press q to stop the local preview; an early stop exports only processed frames. Existing output videos are not overwritten. The export preserves frame size and source FPS, but does not copy audio. Processing FPS includes the frame loop, tracking, counting, rendering and writing, not model loading. It is not necessarily the playback FPS.
+
+For another video, pass explicit input, output, and coordinates via `--video`, `--output`, `--line-y`, `--trigger-buffer` and `--belt-divider`. Coordinates must fit the original video frame. Do not assume one geometry works for all videos. Trigger Zone uses strict bounds, counts each track ID at most once, and does not guarantee correct counts if tracks switch IDs or skip the zone.
+
+For Colab GPU, open [04_video_counting.ipynb](https://colab.research.google.com/github/Ko4rut/ai-conveyor-belt-counter/blob/feat/object-counting/notebooks/04_video_counting.ipynb). Mount Drive, select the trained run and video, configure counting coordinates, and run headless. The notebook writes an MP4 to Drive. It does not measure counting accuracy; independent manual counts for each lane are required.
+
+```powershell
+python -m pytest tests/unit/test_object_tracker.py tests/integration/test_counting_service.py -v
+```
+
+The tests use fake tracking results and small synthetic videos, not model weights or real fruit counts.
