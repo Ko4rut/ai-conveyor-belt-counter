@@ -8,36 +8,122 @@ from configs.traditional.preprocessing import PreprocessingConfig
 
 @dataclass
 class PreprocessingResult:
-    """Các ảnh trung gian cùng kích thước với ảnh đầu vào."""
+    """Lưu trữ kết quả của quá trình tiền xử lý."""
 
     blurred_bgr: np.ndarray
     hsv: np.ndarray
 
 
 class ImagePreprocessor:
-    """Giảm nhiễu và chuyển BGR sang HSV; không thay đổi ảnh nguồn."""
+    """Thực hiện tiền xử lý ảnh cho Traditional CV."""
 
-    def __init__(self, config: PreprocessingConfig | None = None):
-        self.config = config or PreprocessingConfig()
+    def __init__(
+        self,
+        config: PreprocessingConfig | None = None
+    ):
+        if config is None:
+            config = PreprocessingConfig()
+
+        self.config = config
         self._clahe = None
+
         if self.config.apply_clahe:
             self._clahe = cv2.createCLAHE(
                 clipLimit=self.config.clahe_clip_limit,
-                tileGridSize=self.config.clahe_tile_grid_size,
+                tileGridSize=self.config.clahe_tile_grid_size
             )
 
-    def process(self, frame: np.ndarray) -> PreprocessingResult:
-        if (not isinstance(frame, np.ndarray) or frame.ndim != 3
-                or frame.shape[2] != 3 or frame.size == 0
-                or frame.dtype != np.uint8):
-            raise ValueError("Expected a nonempty uint8 BGR image (H, W, 3)")
+    @staticmethod
+    def validate_frame(frame: np.ndarray) -> None:
+        """Kiểm tra tính hợp lệ của ảnh đầu vào."""
 
-        k = self.config.blur_kernel_size
-        blurred = (frame.copy() if k == 1 else cv2.GaussianBlur(
-            frame, (k, k), self.config.blur_sigma
-        ))
-        hsv = cv2.cvtColor(blurred, cv2.COLOR_BGR2HSV)
-        if self._clahe is not None:
-            h, s, v = cv2.split(hsv)
-            hsv = cv2.merge((h, s, self._clahe.apply(v)))
-        return PreprocessingResult(blurred_bgr=blurred, hsv=hsv)
+        if not isinstance(frame, np.ndarray):
+            raise ValueError("Frame must be a NumPy array")
+
+        if frame.size == 0:
+            raise ValueError("Frame must not be empty")
+
+        if frame.ndim != 3:
+            raise ValueError("Frame must have 3 dimensions")
+
+        if frame.shape[2] != 3:
+            raise ValueError("Frame must have 3 color channels")
+
+        if frame.dtype != np.uint8:
+            raise ValueError("Frame dtype must be uint8")
+
+    def apply_gaussian_blur(
+        self,
+        frame: np.ndarray
+    ) -> np.ndarray:
+        """Giảm nhiễu bằng bộ lọc Gaussian."""
+
+        kernel_size = self.config.blur_kernel_size
+        sigma = self.config.blur_sigma
+
+        if kernel_size == 1:
+            return frame.copy()
+
+        kernel = (kernel_size, kernel_size)
+
+        blurred_frame = cv2.GaussianBlur(
+            frame,
+            kernel,
+            sigma
+        )
+
+        return blurred_frame
+
+    @staticmethod
+    def convert_to_hsv(
+        frame: np.ndarray
+    ) -> np.ndarray:
+        """Chuyển đổi ảnh BGR sang HSV."""
+
+        hsv_frame = cv2.cvtColor(
+            frame,
+            cv2.COLOR_BGR2HSV
+        )
+
+        return hsv_frame
+
+    def apply_clahe(
+        self,
+        hsv_frame: np.ndarray
+    ) -> np.ndarray:
+        """Tăng cường tương phản trên kênh Value."""
+
+        if self._clahe is None:
+            return hsv_frame.copy()
+
+        hue, saturation, value = cv2.split(hsv_frame)
+
+        enhanced_value = self._clahe.apply(value)
+
+        enhanced_hsv = cv2.merge(
+            (hue, saturation, enhanced_value)
+        )
+
+        return enhanced_hsv
+
+    def process(
+        self,
+        frame: np.ndarray
+    ) -> PreprocessingResult:
+        """Điều phối toàn bộ quá trình tiền xử lý."""
+
+        self.validate_frame(frame)
+
+        blurred_frame = self.apply_gaussian_blur(frame)
+
+        hsv_frame = self.convert_to_hsv(blurred_frame)
+
+        if self.config.apply_clahe:
+            hsv_frame = self.apply_clahe(hsv_frame)
+
+        result = PreprocessingResult(
+            blurred_bgr=blurred_frame,
+            hsv=hsv_frame
+        )
+
+        return result
