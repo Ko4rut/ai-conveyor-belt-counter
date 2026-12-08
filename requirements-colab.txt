@@ -1,3 +1,4 @@
 # Keep the Colab-provided torch/CUDA stack; do not install the Windows freeze.
 ultralytics==8.4.228
 PyYAML
+lap==0.5.14
