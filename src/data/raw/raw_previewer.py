@@ -2,7 +2,7 @@ from pathlib import Path
 
 import cv2
 
-from .raw_reader import RawVideoReader
+from src.common.video import RawVideoReader
 
 
 class RawVideoPreviewer:

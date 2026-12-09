@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from configs.extraction import ExtractionConfig
-from src.data.raw.model import VideoMetadata
+from src.common.video import VideoMetadata
 from src.data.extraction.frame_sampler import FrameSampler
 
 

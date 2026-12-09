@@ -4,7 +4,7 @@ from dataclasses import asdict
 
 from configs.extraction import ExtractionConfig
 
-from .raw.raw_reader import RawVideoReader
+from src.common.video import RawVideoReader
 from .extraction.frame_sampler import FrameSampler
 from .extraction.frame_extractor import FrameExtractor
 from .extraction.model import FrameMetadata

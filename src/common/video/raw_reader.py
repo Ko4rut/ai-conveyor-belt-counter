@@ -1,13 +1,17 @@
+from collections.abc import Iterator
 from pathlib import Path
-from src.data.raw.model import VideoMetadata
+
 import cv2
 import numpy as np
 
+from .model import VideoMetadata
+
+
 class RawVideoReader:
-    def __init__(self, video_path: str):
+    def __init__(self, video_path: str | Path):
         self.video_path = Path(video_path)
         self.capture: cv2.VideoCapture | None = None
-    
+
     def open(self) -> None:
         if not self.video_path.is_file():
             raise FileNotFoundError(self.video_path)
@@ -58,6 +62,29 @@ class RawVideoReader:
             raise RuntimeError(f"Cannot read frame: {index}")
 
         return frame
+
+    def iter_frames(self) -> Iterator[np.ndarray]:
+        """Yield từng frame BGR từ vị trí hiện tại; không tự tua lại video.
+
+        Dừng khi OpenCV không đọc được frame tiếp theo. OpenCV không luôn
+        phân biệt được cuối video với lỗi giải mã. Dùng trong context manager
+        để giải phóng video kể cả khi dừng vòng lặp sớm.
+        """
+        capture = self.capture
+
+        if capture is None or not capture.isOpened():
+            raise RuntimeError("Video is not opened")
+
+        while True:
+            if self.capture is not capture or not capture.isOpened():
+                raise RuntimeError("Video was closed or reopened during iteration")
+
+            success, frame = capture.read()
+
+            if not success:
+                break
+
+            yield frame
 
     def __enter__(self):
         self.open()

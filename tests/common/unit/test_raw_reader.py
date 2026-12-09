@@ -1,6 +1,6 @@
 import pytest
 
-from src.data.raw.raw_reader import RawVideoReader
+from src.common.video import RawVideoReader
 
 
 def test_read_metadata(sample_video):

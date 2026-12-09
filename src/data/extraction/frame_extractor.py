@@ -3,7 +3,7 @@ from pathlib import Path
 import cv2
 
 from configs.extraction import ExtractionConfig
-from ..raw.raw_reader import RawVideoReader
+from src.common.video import RawVideoReader
 from .model import FrameMetadata
 
 
