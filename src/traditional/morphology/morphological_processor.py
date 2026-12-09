@@ -2,6 +2,7 @@ import cv2
 import numpy as np
 
 from configs.traditional.morphology import MorphologyConfig
+from .hole_filler import HoleFiller
 
 
 class MorphologicalProcessor:
@@ -9,6 +10,10 @@ class MorphologicalProcessor:
 
     def __init__(self, config: MorphologyConfig | None = None):
         self.config = config or MorphologyConfig()
+        self._hole_filler = (
+            HoleFiller(self.config.hole_connectivity, self.config.max_hole_area)
+            if self.config.fill_holes else None
+        )
         shapes = {
             "rectangle": cv2.MORPH_RECT,
             "cross": cv2.MORPH_CROSS,
@@ -62,7 +67,8 @@ class MorphologicalProcessor:
         return cv2.morphologyEx(mask, operation, self._kernel, iterations=iterations)
 
     def process(self, mask: np.ndarray) -> np.ndarray:
-        """Opening then closing; preserve dimensions, dtype and input mask."""
+        """Opening, closing, then optional hole filling; preserve input mask."""
         self.validate_mask(mask)
         opened = self._morph(mask, cv2.MORPH_OPEN, self.config.opening_iterations)
-        return self._morph(opened, cv2.MORPH_CLOSE, self.config.closing_iterations)
+        closed = self._morph(opened, cv2.MORPH_CLOSE, self.config.closing_iterations)
+        return self._hole_filler.fill(closed) if self._hole_filler is not None else closed
