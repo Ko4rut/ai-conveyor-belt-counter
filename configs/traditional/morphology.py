@@ -15,7 +15,16 @@ class MorphologyConfig:
     hole_connectivity: Literal[4, 8] = 4
     max_hole_area: int | None = None
 
+    min_component_area: int | None = None
+    component_connectivity: Literal[4, 8] = 8
+
     def __post_init__(self) -> None:
+        if self.min_component_area is not None and (
+            type(self.min_component_area) is not int or self.min_component_area < 1
+        ):
+            raise ValueError("min_component_area must be a positive integer or None")
+        if type(self.component_connectivity) is not int or self.component_connectivity not in (4, 8):
+            raise ValueError("component_connectivity must be 4 or 8")
         if type(self.fill_holes) is not bool:
             raise ValueError("fill_holes must be a boolean")
         if type(self.hole_connectivity) is not int or self.hole_connectivity not in (4, 8):

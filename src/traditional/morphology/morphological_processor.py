@@ -3,6 +3,7 @@ import numpy as np
 
 from configs.traditional.morphology import MorphologyConfig
 from .hole_filler import HoleFiller
+from .connected_component_filter import ConnectedComponentFilter
 
 
 class MorphologicalProcessor:
@@ -10,6 +11,10 @@ class MorphologicalProcessor:
 
     def __init__(self, config: MorphologyConfig | None = None):
         self.config = config or MorphologyConfig()
+        self._component_filter = (
+            ConnectedComponentFilter(self.config.min_component_area, self.config.component_connectivity)
+            if self.config.min_component_area is not None else None
+        )
         self._hole_filler = (
             HoleFiller(self.config.hole_connectivity, self.config.max_hole_area)
             if self.config.fill_holes else None
@@ -67,8 +72,15 @@ class MorphologicalProcessor:
         return cv2.morphologyEx(mask, operation, self._kernel, iterations=iterations)
 
     def process(self, mask: np.ndarray) -> np.ndarray:
-        """Opening, closing, then optional hole filling; preserve input mask."""
+        """Opening -> closing -> area filtering -> hole filling (enabled steps)."""
         self.validate_mask(mask)
-        opened = self._morph(mask, cv2.MORPH_OPEN, self.config.opening_iterations)
-        closed = self._morph(opened, cv2.MORPH_CLOSE, self.config.closing_iterations)
-        return self._hole_filler.fill(closed) if self._hole_filler is not None else closed
+        refined = mask
+        if self.config.opening_iterations:
+            refined = self._morph(refined, cv2.MORPH_OPEN, self.config.opening_iterations)
+        if self.config.closing_iterations:
+            refined = self._morph(refined, cv2.MORPH_CLOSE, self.config.closing_iterations)
+        if self._component_filter is not None:
+            refined = self._component_filter.filter(refined)
+        if self._hole_filler is not None:
+            refined = self._hole_filler.fill(refined)
+        return refined.copy() if refined is mask else refined
