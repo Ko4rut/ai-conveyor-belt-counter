@@ -11,7 +11,19 @@ class MorphologyConfig:
     opening_iterations: int = 1
     closing_iterations: int = 1
 
+    fill_holes: bool = False
+    hole_connectivity: Literal[4, 8] = 4
+    max_hole_area: int | None = None
+
     def __post_init__(self) -> None:
+        if type(self.fill_holes) is not bool:
+            raise ValueError("fill_holes must be a boolean")
+        if type(self.hole_connectivity) is not int or self.hole_connectivity not in (4, 8):
+            raise ValueError("hole_connectivity must be 4 or 8")
+        if self.max_hole_area is not None and (
+            type(self.max_hole_area) is not int or self.max_hole_area < 1
+        ):
+            raise ValueError("max_hole_area must be a positive integer or None")
         if self.kernel_shape not in ("rectangle", "cross", "ellipse"):
             raise ValueError("Unknown kernel shape")
         k = self.kernel_size
