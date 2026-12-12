@@ -26,3 +26,14 @@ class MarkerExtractionConfig:
             raise ValueError("neighborhood_size must be an odd integer >= 3")
         if type(self.connectivity) is not int or self.connectivity not in (4, 8):
             raise ValueError("connectivity must be 4 or 8")
+
+
+@dataclass(frozen=True)
+class WatershedConfig:
+    """Pixel connectivity for marker-controlled flooding (4 or 8)."""
+
+    connectivity: Literal[4, 8] = 8
+
+    def __post_init__(self) -> None:
+        if type(self.connectivity) is not int or self.connectivity not in (4, 8):
+            raise ValueError("connectivity must be 4 or 8")
