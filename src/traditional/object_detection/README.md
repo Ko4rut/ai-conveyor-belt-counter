@@ -1,0 +1,7 @@
+# Object extraction baseline
+
+`ObjectDetector().process(instance_label_map)` accepts a nonempty 2D nonnegative int32 map. Zero is background. Each positive ID yields one immutable `Detection`, sorted by original label ID, without filtering. Sparse IDs are compacted internally but preserved in the output. Disconnected pixels sharing a label are treated as one instance.
+
+`bbox` is `(x_min, y_min, x_max, y_max)` with exclusive upper bounds; `centroid` is `(x, y)` in pixel coordinates; `area` is pixel count. Width and height are derived from the bbox. Label IDs are frame-local, not track IDs. No confidence scores or merging are fabricated.
+
+Run `python -m pytest tests/traditional/unit/test_object_detector.py -v` and `notebooks/traditional/08_object_detection.ipynb`. Validation checks geometry and timing, not video crossing counts. Existing watershed over-segmentation is intentionally retained.
