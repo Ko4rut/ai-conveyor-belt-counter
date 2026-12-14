@@ -1,7 +1,7 @@
 # Timer
 
 Lightweight, standard-library-only wall-clock profiling for sequential CPU
-pipelines. No changes to existing algorithms or services.
+pipelines. Optional Timer injection is supported by TraditionalTracker and its default stages. Algorithms are unchanged.
 
 ```python
 from src.common.profiling import Timer
@@ -43,5 +43,5 @@ not log or perform disk I/O in measured scopes.
   loops. Report source resolution, warm-up, thread count, preview and export
   settings consistently when comparing runs.
 
-Run `python -m pytest tests/common/unit/test_timer.py -v`. Integration with the
-actual Traditional and YOLO pipelines is intentionally deferred to the next step.
+Run `python -m pytest tests/common/unit/test_timer.py -v`. See notebooks/traditional/09_pipeline_profiling.ipynb for the instrumented Traditional pipeline. YOLO-specific instrumentation is deferred.
+

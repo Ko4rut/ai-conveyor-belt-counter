@@ -75,6 +75,10 @@ class Timer:
             )
         return report
 
+    def samples_ms(self, name: str) -> tuple[float, ...]:
+        """Completed durations in recording order; missing names return ()."""
+        return tuple(value / 1_000_000 for value in self._samples.get(name, ()))
+
     def reset(self) -> None:
         """Clear collected samples, for example after warm-up."""
         if self._children:
