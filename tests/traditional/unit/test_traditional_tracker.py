@@ -36,3 +36,22 @@ def test_traditional_tracker_composes_stages_and_forwards_empty_frames():
     detections.clear()
     assert tracker.track(frame) == ([], [])
     assert calls[1] == []
+
+
+def test_detailed_frame_result_preserves_labels_and_matched_centroid():
+    frame = np.zeros((12, 12, 3), np.uint8)
+    labels = np.zeros((12, 12), np.int32)
+    labels[2:5, 3:6] = 11
+    detection = Detection(11, (3, 2, 6, 5), (4., 3.), 9)
+    tracker = TraditionalTracker(
+        foreground=SimpleNamespace(process=lambda image: image[:, :, 0]),
+        separator=SimpleNamespace(process=lambda mask: labels),
+        detector=SimpleNamespace(process=lambda image: [detection]),
+        tracker=SimpleNamespace(update=lambda observations, image: [
+            TrackMatch(TrackedObject(99, 3, 2, 6, 5, 1.), 0, 0)
+        ]),
+    )
+    result = tracker.track_frame(frame)
+    assert result.instance_labels is labels
+    assert result.centroids == {99: (4., 3.)}
+    assert result.detections == [detection]

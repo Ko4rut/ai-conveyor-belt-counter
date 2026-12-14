@@ -4,10 +4,10 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class CountingResult:
-    """Kết quả dự đoán của một video, chưa phải ground truth."""
+    """Kết quả dự đoán; video_path là path hoặc camera index; output_path có thể None."""
 
-    video_path: Path
-    output_path: Path
+    video_path: Path | int
+    output_path: Path | None
     count_a: int
     count_b: int
     total: int
