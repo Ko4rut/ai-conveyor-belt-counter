@@ -1,32 +1,18 @@
 import math
 import tempfile
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from pathlib import Path
 from time import perf_counter
 
 import cv2
 
 from configs.common.counting import CountingConfig
+from configs.common.tracking import ByteTrackConfig
+from src.common.counting.result import CountingResult
 from src.yolo.training.model_loader import ModelLoader
 from src.common.counting.counter import TriggerZoneCounter
 from .tracker import ObjectTracker
 from .visualizer import CountingVisualizer
-
-
-@dataclass(frozen=True)
-class CountingResult:
-    """Kết quả dự đoán của một video, chưa phải ground truth."""
-
-    video_path: Path
-    output_path: Path
-    count_a: int
-    count_b: int
-    total: int
-    frames_processed: int
-    source_fps: float
-    elapsed_seconds: float
-    processing_fps: float
-    stopped_early: bool
 
 
 class CountingService:
@@ -34,13 +20,15 @@ class CountingService:
 
     def __init__(self, config: CountingConfig, weights: str | Path,
                  device: str | int = "cpu", imgsz: int = 640,
-                 conf: float = 0.3, iou: float = 0.7):
+                 conf: float = 0.3, iou: float = 0.7,
+                 tracking_config: ByteTrackConfig | None = None):
         self.config = replace(config)
         self.weights = Path(weights)
         self.device = device
         self.imgsz = imgsz
         self.conf = conf
         self.iou = iou
+        self.tracking_config = tracking_config
 
     def _validate_zone(self, width: int, height: int) -> None:
         config = self.config
@@ -84,7 +72,8 @@ class CountingService:
             # Mỗi lần run dùng model/tracker/counter mới để không lẫn ID giữa video.
             model = ModelLoader.load(self.weights)
             tracker = ObjectTracker(model=model, imgsz=self.imgsz, conf=self.conf,
-                                    iou=self.iou, device=self.device)
+                                    iou=self.iou, device=self.device,
+                                    tracking_config=self.tracking_config)
             counter = TriggerZoneCounter(self.config)
             visualizer = CountingVisualizer()
 

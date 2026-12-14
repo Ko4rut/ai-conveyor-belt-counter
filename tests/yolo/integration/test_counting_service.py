@@ -1,5 +1,9 @@
 from types import SimpleNamespace
 
+from ultralytics.engine.results import Results
+from src.common.counting.model import TrackedObject
+from src.common.tracking import TrackMatch
+
 import cv2
 import pytest
 import torch
@@ -14,16 +18,11 @@ class FakeModel:
     def __init__(self):
         self.calls = 0
 
-    def track(self, **kwargs):
-        assert kwargs["persist"] is True
-        assert kwargs["tracker"] == "bytetrack.yaml"
+    def predict(self, **kwargs):
         self.calls += 1
-        boxes = SimpleNamespace(
-            xyxy=torch.tensor([[5., 19., 15., 29.], [40., 19., 50., 29.]]),
-            id=torch.tensor([1., 2.]),
-            conf=torch.tensor([0.9, 0.8]),
-        )
-        return [SimpleNamespace(boxes=boxes, masks=None)]
+        return [Results(kwargs["source"], "synthetic", {0: "lemon"},
+                        boxes=torch.tensor([[5.,19.,15.,29.,.9,0.],
+                                            [40.,19.,50.,29.,.8,0.]]))]
 
 
 @pytest.fixture
@@ -39,6 +38,12 @@ def prepared(tmp_path, video_factory, monkeypatch):
         return model
 
     monkeypatch.setattr("src.yolo.counting.service.ModelLoader.load", load)
+    def make_tracker(config):
+        def update(detections, frame):
+            return [TrackMatch(TrackedObject(i+1, *d.bbox, d.confidence), i, d.class_id)
+                    for i, d in enumerate(detections)]
+        return SimpleNamespace(update=update)
+    monkeypatch.setattr("src.yolo.counting.tracker.ByteTracker", make_tracker)
     config = CountingConfig(line_y=20, trigger_buffer=10, belt_divider=32)
     return CountingService(config, weights), video, models
 
@@ -119,7 +124,7 @@ def test_failed_inference_does_not_publish_output(prepared, tmp_path, monkeypatc
     def fail(self, **kwargs):
         raise RuntimeError("fake inference failure")
 
-    monkeypatch.setattr(FakeModel, "track", fail)
+    monkeypatch.setattr(FakeModel, "predict", fail)
     output = tmp_path / "result.mp4"
     with pytest.raises(RuntimeError, match="fake inference failure"):
         service.run(video, output)
