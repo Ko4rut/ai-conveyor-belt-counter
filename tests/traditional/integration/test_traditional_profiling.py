@@ -30,10 +30,11 @@ def test_profiling_preserves_baseline_output_and_records_nested_phases():
              "morphology.component_filter", "morphology.hole_filling",
              "separation", "separation.distance_transform",
              "separation.marker_extraction", "separation.watershed",
-             "detection", "detection.label_compaction", "detection.region_properties",
+             "detection", "detection.region_properties",
              "tracking", "tracking.adapter", "tracking.bytetrack"}
     report = timer.summary()
     assert names <= report.keys()
+    assert "detection.label_compaction" not in report
     assert all(s.calls == 1 for s in report.values())
     assert abs(sum(s.self_ms for s in report.values()) - report["frame"].total_ms) < 1e-6
     assert len(timer.samples_ms("frame")) == 1

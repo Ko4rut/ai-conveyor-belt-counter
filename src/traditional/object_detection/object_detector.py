@@ -6,7 +6,10 @@ from src.common.profiling import Timer
 
 
 class ObjectDetector:
-    """Extract one detection per positive label, without filtering or relabeling."""
+    """Extract regions directly from bounded Watershed labels; no compaction."""
+
+    # scipy.ndimage.find_objects allocates by maximum label, not instance count.
+    MAX_LABEL_ID = 1_000_000
 
     def __init__(self, *, timer: Timer | None = None):
         self.timer = timer if timer is not None else Timer(enabled=False)
@@ -19,18 +22,15 @@ class ObjectDetector:
                 raise ValueError("Expected a nonempty 2D int32 instance label map")
             if np.any(instance_label_map < 0):
                 raise ValueError("Instance labels must be nonnegative")
-        # Compact sparse IDs before regionprops to avoid allocations up to max ID.
-        with self.timer.measure("detection.label_compaction"):
-            ids, inverse = np.unique(instance_label_map, return_inverse=True)
-            offset = int(ids[0] != 0)
-            compact = (inverse.reshape(instance_label_map.shape) + offset).astype(np.int32)
+            if int(instance_label_map.max()) > self.MAX_LABEL_ID:
+                raise ValueError(f"Instance label ID exceeds safe limit {self.MAX_LABEL_ID}")
         with self.timer.measure("detection.region_properties"):
             detections = []
-            for region in regionprops(compact):
+            for region in regionprops(instance_label_map):
                 y0, x0, y1, x1 = region.bbox
                 cy, cx = region.centroid
                 detections.append(Detection(
-                    label_id=int(ids[region.label - offset]),
+                    label_id=int(region.label),
                     bbox=(int(x0), int(y0), int(x1), int(y1)),
                     centroid=(float(cx), float(cy)),
                     area=int(region.area),
