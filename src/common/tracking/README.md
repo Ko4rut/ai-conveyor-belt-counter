@@ -27,7 +27,7 @@ and https://docs.ultralytics.com/reference/trackers/track/.
 
 Run tests in the repository's pinned environment:
 ```bash
-python -m pytest tests/common/unit/test_byte_tracker.py tests/yolo/unit/test_object_tracker.py tests/yolo/integration/test_counting_service.py tests/traditional/unit/test_traditional_tracker.py tests/traditional/integration/test_counting_service.py -v
+python -m pytest tests/common/unit/test_byte_tracker.py tests/yolo/unit/test_object_tracker.py tests/yolo/integration/test_counting_service.py tests/traditional/unit/test_traditional_tracker.py tests/traditional/integration/test_traditional_counting_service.py -v
 ```
 A real backend smoke test uses synthetic boxes and no weights. It requires
 Ultralytics and lap; mock tests alone do not certify backend compatibility.
