@@ -76,6 +76,24 @@ The notebook checks exact raw peak labels, final marker labels and watershed
 labels, profiles the reference and candidate, and reports paired median
 marker time and crop area ratios. Use `MAX_IMAGES=2`, `REPEATS=1` for a smoke
 run, then restore `MAX_IMAGES=None`, `REPEATS=3` for full validation.
-No test data or threshold tuning is used. Do not claim speed or equivalence
-until actual validation has been run. Existing counting CLI backends remain
-unchanged pending this result.
+No test data or threshold tuning is used.
+
+A full validation run at h=5 on 25 frames (three timing repetitions per
+frame and mask source) reported 1097.37 -> 155.56 ms mean marker time on
+predicted masks (7.05x), and 1084.92 -> 150.50 ms on oracle masks (7.21x).
+All 50 frame/mask pairs had identical raw peak labels, final marker labels
+and watershed labels. This is validation evidence, not end-to-end FPS or
+proof of equivalence for every possible image/height.
+
+The component backend is now opt-in for pipeline testing. Existing commands
+keep their previous behavior: local-maxima by default and full-frame H-maxima
+when H-maxima is selected without a backend flag.
+
+```bash
+python -m scripts.traditional.count_video input.mp4 --show --no-save --show-masks --no-boxes --no-ids --line-y 700 --trigger-buffer 100 --belt-divider 540 --marker-method h-maxima --h-maxima-height 5 --h-maxima-backend component-crop
+```
+
+Use `--h-maxima-backend full-frame` for the unoptimized reference. The backend
+flag is accepted only with `--marker-method h-maxima`. Keep the same video,
+zone, display settings and processed frame count for end-to-end timing.
+

@@ -34,15 +34,23 @@ def test_invalid_cli(args):
 def test_marker_method_defaults_and_explicit_selection():
     args = parse_args(["input.mp4", "output.mp4", *ZONE])
     assert args.marker_method == "local-maxima" and args.h_maxima_height is None
+    assert args.h_maxima_backend is None
     args = parse_args(["input.mp4", "output.mp4", *ZONE, "--marker-method", "h-maxima"])
     assert args.marker_method == "h-maxima" and args.h_maxima_height == 5.0
+    assert args.h_maxima_backend == "full-frame"
     args = parse_args(["input.mp4", "output.mp4", *ZONE, "--marker-method", "h-maxima",
                        "--h-maxima-height", "2.5"])
     assert args.h_maxima_height == 2.5
+    args = parse_args(["input.mp4", "output.mp4", *ZONE, "--marker-method", "h-maxima",
+                       "--h-maxima-backend", "component-crop"])
+    assert args.h_maxima_backend == "component-crop"
 
 
 @pytest.mark.parametrize("flags", [
     ["--marker-method", "unknown"],
+    ["--h-maxima-backend", "component-crop"],
+    ["--h-maxima-backend", "full-frame"],
+    ["--marker-method", "h-maxima", "--h-maxima-backend", "unknown"],
     ["--h-maxima-height", "3"],
     ["--marker-method", "h-maxima", "--h-maxima-height", "0"],
     ["--marker-method", "h-maxima", "--h-maxima-height", "-1"],
@@ -54,16 +62,18 @@ def test_invalid_marker_flags(flags):
         parse_args(["input.mp4", "output.mp4", *ZONE, *flags])
 
 
-@pytest.mark.parametrize("flags,height", [
-    ([], None),
-    (["--marker-method", "h-maxima", "--h-maxima-height", "2.5"], 2.5),
+@pytest.mark.parametrize("flags,height,backend", [
+    ([], None, "full-frame"),
+    (["--marker-method", "h-maxima", "--h-maxima-height", "2.5"], 2.5, "full-frame"),
+    (["--marker-method", "h-maxima", "--h-maxima-backend", "component-crop"], 5.0, "component-crop"),
 ])
-def test_main_forwards_marker_config(monkeypatch, flags, height):
+def test_main_forwards_marker_config(monkeypatch, flags, height, backend):
     args = parse_args(["input.mp4", "output.mp4", *ZONE, *flags])
     monkeypatch.setattr(count_video, "parse_args", lambda: args)
     received = []
 
-    def service(config, *, marker_suppression_config=None):
+    def service(config, *, marker_suppression_config=None, h_maxima_backend="full-frame"):
+        assert h_maxima_backend == backend
         received.append(marker_suppression_config)
         return SimpleNamespace(run=lambda *args, **kwargs: None)
 

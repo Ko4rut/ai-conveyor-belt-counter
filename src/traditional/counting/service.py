@@ -14,6 +14,7 @@ from src.common.counting.counter import TriggerZoneCounter
 from src.common.counting.result import CountingResult
 from src.common.video.raw_reader import RawVideoReader
 from src.traditional.instance_separation import InstanceSeparationService
+from src.traditional.instance_separation.component_h_maxima import ComponentHMaximaMarkerExtractor
 from src.traditional.instance_separation.marker_suppressor import MarkerSuppressor
 from .tracker import TraditionalTracker
 from .visualizer import TraditionalCountingVisualizer
@@ -57,11 +58,17 @@ class TraditionalCountingService:
 
     def __init__(self, config: CountingConfig,
                  tracking_config: ByteTrackConfig | None = None, *, tracker_factory=None,
-                 marker_suppression_config: MarkerSuppressionConfig | None = None):
+                 marker_suppression_config: MarkerSuppressionConfig | None = None,
+                 h_maxima_backend: str = "full-frame"):
         self.config = replace(config)
         self.tracking_config = tracking_config
         self._tracker_factory = tracker_factory
         self.marker_suppression_config = marker_suppression_config
+        if h_maxima_backend not in ("full-frame", "component-crop"):
+            raise ValueError("Unknown H-maxima backend")
+        if h_maxima_backend == "component-crop" and marker_suppression_config is None:
+            raise ValueError("Component-crop backend requires marker_suppression_config")
+        self.h_maxima_backend = h_maxima_backend
         if tracker_factory is not None and marker_suppression_config is not None:
             raise ValueError("Specify either tracker_factory or marker_suppression_config")
 
@@ -70,8 +77,10 @@ class TraditionalCountingService:
             return self._tracker_factory()
         if self.marker_suppression_config is None:
             return TraditionalTracker(self.tracking_config)
-        separator = InstanceSeparationService(
-            marker_extractor=MarkerSuppressor(self.marker_suppression_config))
+        extractor = (ComponentHMaximaMarkerExtractor(self.marker_suppression_config)
+                     if self.h_maxima_backend == "component-crop"
+                     else MarkerSuppressor(self.marker_suppression_config))
+        separator = InstanceSeparationService(marker_extractor=extractor)
         return TraditionalTracker(self.tracking_config, separator=separator)
 
     def run(self, video_path: str | Path | int, output_path: str | Path | None = None,
