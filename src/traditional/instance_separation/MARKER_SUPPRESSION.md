@@ -32,3 +32,5 @@ Notebook: [11_marker_suppression.ipynb](../../../notebooks/traditional/instance_
 ```bash
 python -m pytest tests/traditional/unit/test_marker_suppressor.py -v
 ```
+
+[12_h_maxima_experiments.ipynb](../../../notebooks/traditional/instance_separation/12_h_maxima_experiments.ipynb) performs a coarse fixed-height sweep using the same predicted validation masks and GT-mask oracle, with instance and marker metrics, timing and optional CSV export. Baseline and pipeline remain unchanged.
