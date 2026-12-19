@@ -1,6 +1,8 @@
 import argparse
+from math import isfinite
 
 from configs.common.counting import CountingConfig
+from configs.traditional.marker_suppression import MarkerSuppressionConfig
 from src.traditional.counting import TraditionalCountingService
 
 
@@ -19,7 +21,18 @@ def parse_args(argv=None):
     parser.add_argument("--no-ids", action="store_true")
     parser.add_argument("--show-masks", action="store_true")
     parser.add_argument("--show-centroids", action="store_true")
+    parser.add_argument("--marker-method", choices=("local-maxima", "h-maxima"),
+                        default="local-maxima", help="Marker extraction method (default: local-maxima)")
+    parser.add_argument("--h-maxima-height", type=float, metavar="H",
+                        help="Positive H-maxima height in distance pixels (default: 5.0 for h-maxima)")
     args = parser.parse_args(argv)
+    if args.marker_method == "h-maxima":
+        if args.h_maxima_height is None:
+            args.h_maxima_height = 5.0
+        elif not isfinite(args.h_maxima_height) or args.h_maxima_height <= 0:
+            parser.error("--h-maxima-height must be finite and positive")
+    elif args.h_maxima_height is not None:
+        parser.error("--h-maxima-height requires --marker-method h-maxima")
     if (args.video is None) == (args.camera is None):
         parser.error("Provide either a video path or --camera INDEX")
     if args.camera is not None and args.camera < 0:
@@ -42,7 +55,9 @@ def main() -> None:
     config = CountingConfig(line_y=args.line_y, trigger_buffer=args.trigger_buffer,
                             belt_divider=args.belt_divider)
     source = args.camera if args.camera is not None else args.video
-    result = TraditionalCountingService(config).run(
+    marker_config = (MarkerSuppressionConfig(h_maxima_height=args.h_maxima_height)
+                     if args.marker_method == "h-maxima" else None)
+    result = TraditionalCountingService(config, marker_suppression_config=marker_config).run(
         source, args.output, show=args.show, show_boxes=not args.no_boxes,
         show_ids=not args.no_ids, show_masks=args.show_masks,
         show_centroids=args.show_centroids,
