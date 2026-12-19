@@ -2,6 +2,7 @@ import cv2
 import numpy as np
 
 from configs.traditional.morphology import MorphologyConfig
+from src.common.profiling import Timer
 from .hole_filler import HoleFiller
 from .connected_component_filter import ConnectedComponentFilter
 
@@ -9,7 +10,8 @@ from .connected_component_filter import ConnectedComponentFilter
 class MorphologicalProcessor:
     """Apply morphology to a nonempty uint8 binary mask (0 or 255)."""
 
-    def __init__(self, config: MorphologyConfig | None = None):
+    def __init__(self, config: MorphologyConfig | None = None, *, timer: Timer | None = None):
+        self.timer = timer if timer is not None else Timer(enabled=False)
         self.config = config or MorphologyConfig()
         self._component_filter = (
             ConnectedComponentFilter(self.config.min_component_area, self.config.component_connectivity)
@@ -73,14 +75,19 @@ class MorphologicalProcessor:
 
     def process(self, mask: np.ndarray) -> np.ndarray:
         """Opening -> closing -> area filtering -> hole filling (enabled steps)."""
-        self.validate_mask(mask)
+        with self.timer.measure("morphology.validate"):
+            self.validate_mask(mask)
         refined = mask
         if self.config.opening_iterations:
-            refined = self._morph(refined, cv2.MORPH_OPEN, self.config.opening_iterations)
+            with self.timer.measure("morphology.opening"):
+                refined = self._morph(refined, cv2.MORPH_OPEN, self.config.opening_iterations)
         if self.config.closing_iterations:
-            refined = self._morph(refined, cv2.MORPH_CLOSE, self.config.closing_iterations)
+            with self.timer.measure("morphology.closing"):
+                refined = self._morph(refined, cv2.MORPH_CLOSE, self.config.closing_iterations)
         if self._component_filter is not None:
-            refined = self._component_filter.filter(refined)
+            with self.timer.measure("morphology.component_filter"):
+                refined = self._component_filter.filter(refined)
         if self._hole_filler is not None:
-            refined = self._hole_filler.fill(refined)
+            with self.timer.measure("morphology.hole_filling"):
+                refined = self._hole_filler.fill(refined)
         return refined.copy() if refined is mask else refined

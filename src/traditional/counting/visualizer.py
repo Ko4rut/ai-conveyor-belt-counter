@@ -4,11 +4,14 @@ import numpy as np
 from src.common.counting.counter import TriggerZoneCounter
 from src.common.counting.model import TrackedObject
 from src.common.counting.visualizer import CountingOverlay
+from src.common.profiling import Timer
 
 
 class TraditionalCountingVisualizer(CountingOverlay):
     def __init__(self, *, show_boxes: bool = True, show_ids: bool = True,
-                 show_masks: bool = False, show_centroids: bool = False):
+                 show_masks: bool = False, show_centroids: bool = False,
+                 timer: Timer | None = None):
+        self.timer = timer if timer is not None else Timer(enabled=False)
         self.show_boxes = show_boxes
         self.show_ids = show_ids
         self.show_masks = show_masks
@@ -40,7 +43,8 @@ class TraditionalCountingVisualizer(CountingOverlay):
                centroids: dict[int, tuple[float, float]] | None = None) -> np.ndarray:
         output = frame.copy()
         if self.show_masks:
-            self.overlay_masks(output, instance_labels)
+            with self.timer.measure("visualization.masks"):
+                self.overlay_masks(output, instance_labels)
         h, w = output.shape[:2]
         if self.show_boxes or self.show_ids or self.show_centroids:
             for obj in objects:

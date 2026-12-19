@@ -4,6 +4,7 @@ import cv2
 import numpy as np
 
 from configs.traditional.preprocessing import PreprocessingConfig
+from src.common.profiling import Timer
 
 
 @dataclass
@@ -19,11 +20,12 @@ class ImagePreprocessor:
 
     def __init__(
         self,
-        config: PreprocessingConfig | None = None
+        config: PreprocessingConfig | None = None, *, timer: Timer | None = None
     ):
         if config is None:
             config = PreprocessingConfig()
 
+        self.timer = timer if timer is not None else Timer(enabled=False)
         self.config = config
         self._clahe = None
 
@@ -112,14 +114,15 @@ class ImagePreprocessor:
     ) -> PreprocessingResult:
         """Điều phối toàn bộ quá trình tiền xử lý."""
 
-        self.validate_frame(frame)
-
-        blurred_frame = self.apply_gaussian_blur(frame)
-
-        hsv_frame = self.convert_to_hsv(blurred_frame)
-
+        with self.timer.measure("preprocessing.validate"):
+            self.validate_frame(frame)
+        with self.timer.measure("preprocessing.gaussian_blur"):
+            blurred_frame = self.apply_gaussian_blur(frame)
+        with self.timer.measure("preprocessing.bgr_to_hsv"):
+            hsv_frame = self.convert_to_hsv(blurred_frame)
         if self.config.apply_clahe:
-            hsv_frame = self.apply_clahe(hsv_frame)
+            with self.timer.measure("preprocessing.clahe"):
+                hsv_frame = self.apply_clahe(hsv_frame)
 
         result = PreprocessingResult(
             blurred_bgr=blurred_frame,
