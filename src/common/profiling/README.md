@@ -43,5 +43,5 @@ not log or perform disk I/O in measured scopes.
   loops. Report source resolution, warm-up, thread count, preview and export
   settings consistently when comparing runs.
 
-Run `python -m pytest tests/common/unit/test_timer.py -v`. See notebooks/traditional/09_pipeline_profiling.ipynb for the instrumented Traditional pipeline. YOLO-specific instrumentation is deferred.
+Run `python -m pytest tests/common/unit/test_timer.py -v`. See notebooks/traditional/pipeline/09_pipeline_profiling.ipynb for the instrumented Traditional pipeline. YOLO-specific instrumentation is deferred.
 

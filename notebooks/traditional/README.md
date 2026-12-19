@@ -1,6 +1,14 @@
-# Traditional CV
+# Traditional CV notebooks
 
-Notebooks 01–08 cover individual baseline stages. [09_pipeline_profiling.ipynb](09_pipeline_profiling.ipynb) profiles consecutive validation-video frames using the shared Timer. Configure warm-up, sample count, OpenCV threads, rendering and optional encoding; inspect inclusive/exclusive phase times and export comparable reports. It does not measure ground-truth accuracy or use test payloads.
+Existing numbered notebooks are grouped by stage; their content and saved outputs are preserved.
 
+| Folder | Notebooks |
+| --- | --- |
+| [foreground/](foreground/) | 01 preprocessing, 02 segmentation, 03 morphology and HSV trials, 04 frozen foreground baseline |
+| [instance_separation/](instance_separation/) | 05 distance transform, 06 markers, 07 watershed, 11 experimental marker suppression |
+| [object_detection/](object_detection/) | 08 object extraction |
+| [pipeline/](pipeline/) | 09 end-to-end profiling |
 
-[11_marker_suppression.ipynb](instance_separation/11_marker_suppression.ipynb) evaluates marker suppression candidates on frozen validation masks and a GT-mask oracle. The default Traditional pipeline remains unchanged.
+[11_marker_suppression.ipynb](instance_separation/11_marker_suppression.ipynb) evaluates suppression candidates on the frozen validation masks and a GT-mask oracle; the default pipeline stays unchanged. The oracle is only diagnostic.
+
+[09_pipeline_profiling.ipynb](pipeline/09_pipeline_profiling.ipynb) profiles consecutive validation-video frames using the shared Timer. It does not measure ground-truth accuracy. All notebooks resolve the repository root from their working directory.
