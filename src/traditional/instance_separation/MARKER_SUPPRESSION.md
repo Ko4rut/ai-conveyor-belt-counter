@@ -54,3 +54,28 @@ candidate, not a tuned deployment setting. The height flag is only accepted
 with H-maxima and must be finite and positive. Tracking, Watershed and counting
 are unchanged. H-maxima is currently experimental and may be too slow for live
 camera use.
+
+
+## Component-cropped H-maxima (experimental, not a CLI default)
+
+[13_h_maxima_optimization.ipynb](../../../notebooks/traditional/instance_separation/13_h_maxima_optimization.ipynb)
+compares the existing full-frame extractor against
+`ComponentHMaximaMarkerExtractor` at fixed h=5 on validation. The candidate
+uses the original distance map, isolates each 8-connected foreground component
+inside its bounding box, pads by one pixel, then assembles peaks for global
+labeling and the same fallback. It rejects smoothing and distance NMS configs
+rather than silently changing their behavior.
+
+Run the synthetic equivalence tests before the notebook:
+
+```bash
+python -m pytest tests/traditional/unit/test_marker_suppressor.py tests/traditional/unit/test_component_h_maxima.py -v
+```
+
+The notebook checks exact raw peak labels, final marker labels and watershed
+labels, profiles the reference and candidate, and reports paired median
+marker time and crop area ratios. Use `MAX_IMAGES=2`, `REPEATS=1` for a smoke
+run, then restore `MAX_IMAGES=None`, `REPEATS=3` for full validation.
+No test data or threshold tuning is used. Do not claim speed or equivalence
+until actual validation has been run. Existing counting CLI backends remain
+unchanged pending this result.
