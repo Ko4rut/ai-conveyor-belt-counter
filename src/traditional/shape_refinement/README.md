@@ -34,3 +34,5 @@ deferred pending evidence from hull recovery.
 ```bash
 python -m pytest tests/traditional/unit/test_shape_refiner.py -v
 ```
+
+Run the paired validation ablation in [10_shape_refinement.ipynb](../../../notebooks/traditional/shape_refinement/10_shape_refinement.ipynb). The notebook also reports a GT-mask oracle for diagnosis only.
