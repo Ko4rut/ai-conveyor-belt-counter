@@ -9,9 +9,12 @@ import cv2
 
 from configs.common.counting import CountingConfig
 from configs.common.tracking import ByteTrackConfig
+from configs.traditional.marker_suppression import MarkerSuppressionConfig
 from src.common.counting.counter import TriggerZoneCounter
 from src.common.counting.result import CountingResult
 from src.common.video.raw_reader import RawVideoReader
+from src.traditional.instance_separation import InstanceSeparationService
+from src.traditional.instance_separation.marker_suppressor import MarkerSuppressor
 from .tracker import TraditionalTracker
 from .visualizer import TraditionalCountingVisualizer
 
@@ -53,10 +56,23 @@ class TraditionalCountingService:
     """Sequential video/camera counting; preview and export are independent."""
 
     def __init__(self, config: CountingConfig,
-                 tracking_config: ByteTrackConfig | None = None, *, tracker_factory=None):
+                 tracking_config: ByteTrackConfig | None = None, *, tracker_factory=None,
+                 marker_suppression_config: MarkerSuppressionConfig | None = None):
         self.config = replace(config)
         self.tracking_config = tracking_config
         self._tracker_factory = tracker_factory
+        self.marker_suppression_config = marker_suppression_config
+        if tracker_factory is not None and marker_suppression_config is not None:
+            raise ValueError("Specify either tracker_factory or marker_suppression_config")
+
+    def _create_tracker(self):
+        if self._tracker_factory is not None:
+            return self._tracker_factory()
+        if self.marker_suppression_config is None:
+            return TraditionalTracker(self.tracking_config)
+        separator = InstanceSeparationService(
+            marker_extractor=MarkerSuppressor(self.marker_suppression_config))
+        return TraditionalTracker(self.tracking_config, separator=separator)
 
     def run(self, video_path: str | Path | int, output_path: str | Path | None = None,
             *, show: bool = False, show_boxes: bool = True, show_ids: bool = True,
@@ -88,8 +104,7 @@ class TraditionalCountingService:
                     and config.line_y + config.trigger_buffer < h
                     and 0 < config.belt_divider < w):
                 raise ValueError(f"Invalid counting zone for {w}x{h} frame")
-            tracker = (self._tracker_factory() if self._tracker_factory is not None
-                       else TraditionalTracker(self.tracking_config))
+            tracker = self._create_tracker()
             counter = TriggerZoneCounter(config)
             visualizer = TraditionalCountingVisualizer(
                 show_boxes=show_boxes, show_ids=show_ids,

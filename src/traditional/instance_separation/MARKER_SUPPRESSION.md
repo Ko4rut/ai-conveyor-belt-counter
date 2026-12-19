@@ -33,4 +33,24 @@ Notebook: [11_marker_suppression.ipynb](../../../notebooks/traditional/instance_
 python -m pytest tests/traditional/unit/test_marker_suppressor.py -v
 ```
 
-[12_h_maxima_experiments.ipynb](../../../notebooks/traditional/instance_separation/12_h_maxima_experiments.ipynb) performs a coarse fixed-height sweep using the same predicted validation masks and GT-mask oracle, with instance and marker metrics, timing and optional CSV export. Baseline and pipeline remain unchanged.
+[12_h_maxima_experiments.ipynb](../../../notebooks/traditional/instance_separation/12_h_maxima_experiments.ipynb) performs a coarse fixed-height sweep using the same predicted validation masks and GT-mask oracle, with instance and marker metrics, timing and optional CSV export. The default baseline remains unchanged.
+
+
+## Run in the counting pipeline
+
+Select the marker extractor at runtime. Existing commands still use Local
+Maxima 3x3 (no fallback). H-maxima uses the same component fallback and
+otherwise unchanged settings as notebook 12.
+
+```bash
+python -m scripts.traditional.count_video input.mp4 baseline.mp4 --line-y 700 --trigger-buffer 100 --belt-divider 540 --marker-method local-maxima
+python -m scripts.traditional.count_video input.mp4 hmax.mp4 --line-y 700 --trigger-buffer 100 --belt-divider 540 --marker-method h-maxima --h-maxima-height 5
+```
+
+Adjust the example counting coordinates to the original frame size and belt
+geometry. Omit the output path and use `--show --no-save --show-masks` for a
+preview. The default H-maxima height of 5.0 is a provisional validation
+candidate, not a tuned deployment setting. The height flag is only accepted
+with H-maxima and must be finite and positive. Tracking, Watershed and counting
+are unchanged. H-maxima is currently experimental and may be too slow for live
+camera use.

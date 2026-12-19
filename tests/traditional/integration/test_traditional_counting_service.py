@@ -4,8 +4,11 @@ import cv2
 import pytest
 
 from configs.common.counting import CountingConfig
+from configs.traditional.marker_suppression import MarkerSuppressionConfig
 from src.common.counting.model import TrackedObject
 from src.traditional.counting import TraditionalCountingService
+from src.traditional.counting import service as counting_service
+from src.traditional.instance_separation.marker_suppressor import MarkerSuppressor
 
 
 def test_video_export_and_reset(tmp_path, video_factory):
@@ -96,3 +99,26 @@ def test_camera_preview_with_mask_uses_one_detailed_call(monkeypatch):
 def test_requires_output_or_preview(video_factory):
     with pytest.raises(ValueError, match="preview"):
         TraditionalCountingService(CountingConfig(20, 10, 32)).run(video_factory())
+
+
+@pytest.mark.parametrize("height", [None, 2.5])
+def test_video_pipeline_selects_marker_extractor(tmp_path, video_factory, monkeypatch, height):
+    video = video_factory(frame_count=2)
+    separators = []
+
+    def tracker(config, *, separator=None):
+        separators.append(separator)
+        return SimpleNamespace(track=lambda frame: ([], []))
+
+    monkeypatch.setattr(counting_service, "TraditionalTracker", tracker)
+    marker_config = (MarkerSuppressionConfig(h_maxima_height=height)
+                     if height is not None else None)
+    service = TraditionalCountingService(CountingConfig(20, 10, 32),
+                                         marker_suppression_config=marker_config)
+    result = service.run(video, tmp_path / "selected.mp4")
+    assert result.frames_processed == 2
+    if height is None:
+        assert separators == [None]
+    else:
+        assert isinstance(separators[0].marker_extractor, MarkerSuppressor)
+        assert separators[0].marker_extractor.config == marker_config
