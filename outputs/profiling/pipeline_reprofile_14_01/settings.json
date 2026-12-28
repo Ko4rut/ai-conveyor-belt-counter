@@ -1,0 +1,100 @@
+{
+  "video": "lemon_07.mp4",
+  "split": "val",
+  "resolution": [
+    1080,
+    1920
+  ],
+  "source_fps": 60.0,
+  "source_frame_count": 481,
+  "warmup": 10,
+  "measured_frames": 100,
+  "repeats": 3,
+  "method_order": [
+    "M0_local_maxima",
+    "M1_hmax_full",
+    "M2_hmax_crop"
+  ],
+  "git_commit": "adbe6c13d3323c09c9aa8cf3808190d400fc3ce7",
+  "git_dirty": true,
+  "opencv_threads": 12,
+  "python": "3.14.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "opencv": "5.1.0",
+  "numpy": "2.5.5",
+  "scikit_image": "0.26.0",
+  "ultralytics": "8.4.228",
+  "render": true,
+  "gui": false,
+  "encode": false,
+  "show_masks": true,
+  "show_boxes": false,
+  "show_ids": false,
+  "show_centroids": false,
+  "zone": {
+    "line_y": 1000,
+    "trigger_buffer": 40,
+    "belt_divider": 300
+  },
+  "tracking": {
+    "track_high_thresh": 0.25,
+    "track_low_thresh": 0.1,
+    "new_track_thresh": 0.25,
+    "track_buffer": 30,
+    "match_thresh": 0.8,
+    "fuse_score": true
+  },
+  "preprocessing": {
+    "blur_kernel_size": 5,
+    "blur_sigma": 0.0,
+    "apply_clahe": false,
+    "clahe_clip_limit": 2.0,
+    "clahe_tile_grid_size": [
+      8,
+      8
+    ]
+  },
+  "segmentation": {
+    "lower_bound": [
+      19,
+      102,
+      19
+    ],
+    "upper_bound": [
+      69,
+      255,
+      243
+    ]
+  },
+  "morphology": {
+    "kernel_shape": "rectangle",
+    "kernel_size": 7,
+    "opening_iterations": 1,
+    "closing_iterations": 0,
+    "fill_holes": true,
+    "hole_connectivity": 8,
+    "max_hole_area": null,
+    "min_component_area": 898,
+    "component_connectivity": 8
+  },
+  "distance": {
+    "mask_size": 0
+  },
+  "local_maxima": {
+    "neighborhood_size": 3,
+    "connectivity": 8
+  },
+  "hmax": {
+    "neighborhood_size": 3,
+    "gaussian_sigma": 0.0,
+    "h_maxima_height": 5.0,
+    "min_peak_distance": 0.0,
+    "adaptive_peak_factor": 0.0,
+    "ensure_component_seed": true
+  },
+  "watershed": {
+    "connectivity": 8
+  },
+  "object_extraction": "direct_regionprops_no_compaction"
+}

@@ -224,9 +224,9 @@ Các notebook thực nghiệm:
 
 | Notebook | Nội dung kiểm tra |
 | --- | --- |
-| [05_distance_transform.ipynb](../../../notebooks/traditional/05_distance_transform.ipynb) | Distance Map, hình tròn tiếp xúc, thời gian xử lý |
-| [06_marker_extraction.ipynb](../../../notebooks/traditional/06_marker_extraction.ipynb) | Marker trên ảnh thực tế, polygon coverage, marker thừa/thiếu và thời gian xử lý |
-| [07_watershed_segmentation.ipynb](../../../notebooks/traditional/07_watershed_segmentation.ipynb) | Instance Label Map, ghép cặp một-một tại IoU ≥ 0.5, Precision/Recall/F1, Count MAE và thời gian từng bước |
+| [05_distance_transform.ipynb](../../../notebooks/traditional/instance_separation/05_distance_transform.ipynb) | Distance Map, hình tròn tiếp xúc, thời gian xử lý |
+| [06_marker_extraction.ipynb](../../../notebooks/traditional/instance_separation/06_marker_extraction.ipynb) | Marker trên ảnh thực tế, polygon coverage, marker thừa/thiếu và thời gian xử lý |
+| [07_watershed_segmentation.ipynb](../../../notebooks/traditional/instance_separation/07_watershed_segmentation.ipynb) | Instance Label Map, ghép cặp một-một tại IoU ≥ 0.5, Precision/Recall/F1, Count MAE và thời gian từng bước |
 
 Các notebook sử dụng validation set, không tuning trên test set. Polygon coverage trong notebook 06 là chỉ số chẩn đoán seed, không đồng nghĩa với instance recall. Count MAE đo số lượng instance trên từng frame, không phải sai số đếm qua đường đếm trong video. Kết quả thời gian cần so sánh trong cùng điều kiện benchmark.
 

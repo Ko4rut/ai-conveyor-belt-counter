@@ -132,7 +132,7 @@ Có thể cấu hình riêng với MorphologyConfig; min_component_area=None t�
 python -m pytest tests/traditional -v
 ```
 
-Notebook [04_foreground_baseline.ipynb](../../../notebooks/traditional/04_foreground_baseline.ipynb) kiểm tra runtime tích hợp, so sánh mask raw/refined và tính micro IoU, Dice, Precision, Recall, FPR trên validation. Không mở test. Notebook không chạy fit hay sweep, nhằm xác nhận cấu hình đã chốt. Các notebook thực nghiệm trước vẫn giữ riêng.
+Notebook [04_foreground_baseline.ipynb](../../../notebooks/traditional/foreground/04_foreground_baseline.ipynb) kiểm tra runtime tích hợp, so sánh mask raw/refined và tính micro IoU, Dice, Precision, Recall, FPR trên validation. Không mở test. Notebook không chạy fit hay sweep, nhằm xác nhận cấu hình đã chốt. Các notebook thực nghiệm trước vẫn giữ riêng.
 
 ## 7. Bước tiếp theo
 
