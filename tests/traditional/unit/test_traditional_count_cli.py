@@ -64,6 +64,9 @@ def test_invalid_marker_flags(flags):
 
 @pytest.mark.parametrize("flags,height,backend", [
     ([], None, "full-frame"),
+    (["--watershed-method", "component-crop"], None, "full-frame"),
+    (["--marker-method", "h-maxima", "--h-maxima-backend", "component-crop",
+      "--watershed-method", "component-crop"], 5.0, "component-crop"),
     (["--marker-method", "h-maxima", "--h-maxima-height", "2.5"], 2.5, "full-frame"),
     (["--marker-method", "h-maxima", "--h-maxima-backend", "component-crop"], 5.0, "component-crop"),
 ])
@@ -72,7 +75,9 @@ def test_main_forwards_marker_config(monkeypatch, flags, height, backend):
     monkeypatch.setattr(count_video, "parse_args", lambda: args)
     received = []
 
-    def service(config, *, marker_suppression_config=None, h_maxima_backend="full-frame"):
+    def service(config, *, marker_suppression_config=None, h_maxima_backend="full-frame",
+                watershed_method="full-frame"):
+        assert watershed_method == args.watershed_method
         assert h_maxima_backend == backend
         received.append(marker_suppression_config)
         return SimpleNamespace(run=lambda *args, **kwargs: None)
@@ -87,3 +92,29 @@ def test_main_forwards_marker_config(monkeypatch, flags, height, backend):
         assert received[0].gaussian_sigma == 0
         assert received[0].min_peak_distance == 0
         assert received[0].adaptive_peak_factor == 0
+
+
+def test_watershed_method_selection():
+    base = ["input.mp4", "output.mp4", *ZONE]
+    assert parse_args(base).watershed_method == "full-frame"
+    assert parse_args([*base, "--watershed-method", "component-crop"]).watershed_method == "component-crop"
+    with pytest.raises(SystemExit):
+        parse_args([*base, "--watershed-method", "unknown"])
+
+
+
+def test_service_wires_candidate_with_hmax(monkeypatch):
+    from src.traditional.counting import service
+    from configs.common.counting import CountingConfig
+    from configs.traditional.marker_suppression import MarkerSuppressionConfig
+    from src.traditional.instance_separation.component_h_maxima import ComponentHMaximaMarkerExtractor
+
+    monkeypatch.setattr(service, "TraditionalTracker",
+                        lambda config, *, separator: SimpleNamespace(separator=separator))
+    counter = service.TraditionalCountingService(
+        CountingConfig(line_y=20, trigger_buffer=10, belt_divider=32),
+        marker_suppression_config=MarkerSuppressionConfig(h_maxima_height=5),
+        h_maxima_backend="component-crop", watershed_method="component-crop")
+    separator = counter._create_tracker().separator
+    assert isinstance(separator.marker_extractor, ComponentHMaximaMarkerExtractor)
+    assert separator.watershed_segmentor.config.method == "component-crop"

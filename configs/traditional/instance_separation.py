@@ -30,10 +30,14 @@ class MarkerExtractionConfig:
 
 @dataclass(frozen=True)
 class WatershedConfig:
-    """Pixel connectivity for marker-controlled flooding (4 or 8)."""
+    """Pixel connectivity and experimental watershed backend."""
 
     connectivity: Literal[4, 8] = 8
 
+    method: Literal["full-frame", "component-crop"] = "full-frame"
+
     def __post_init__(self) -> None:
+        if self.method not in ("full-frame", "component-crop"):
+            raise ValueError("Unknown watershed method")
         if type(self.connectivity) is not int or self.connectivity not in (4, 8):
             raise ValueError("connectivity must be 4 or 8")

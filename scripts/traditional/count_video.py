@@ -27,6 +27,8 @@ def parse_args(argv=None):
                         help="Positive H-maxima height in distance pixels (default: 5.0 for h-maxima)")
     parser.add_argument("--h-maxima-backend", choices=("full-frame", "component-crop"),
                         help="H-maxima implementation (default: full-frame)")
+    parser.add_argument("--watershed-method", choices=("full-frame", "component-crop"),
+                        default="full-frame", help="Watershed backend (component-crop is experimental)")
     args = parser.parse_args(argv)
     if args.marker_method == "h-maxima":
         if args.h_maxima_backend is None:
@@ -66,7 +68,8 @@ def main() -> None:
                      if args.marker_method == "h-maxima" else None)
     result = TraditionalCountingService(
         config, marker_suppression_config=marker_config,
-        h_maxima_backend=args.h_maxima_backend or "full-frame").run(
+        h_maxima_backend=args.h_maxima_backend or "full-frame",
+        watershed_method=args.watershed_method).run(
         source, args.output, show=args.show, show_boxes=not args.no_boxes,
         show_ids=not args.no_ids, show_masks=args.show_masks,
         show_centroids=args.show_centroids,
